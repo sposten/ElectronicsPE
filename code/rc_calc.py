@@ -22,7 +22,7 @@ def parse(text):
 
 
 def eng(x, unit):
-    for p, s in (("M", 1e6), ("k", 1e3), ("", 1), ("m", 1e-3), ("u", 1e-6), ("n", 1e-9)):
+    for p, s in (("M", 1e6), ("k", 1e3), ("", 1), ("m", 1e-3), ("u", 1e-6), ("n", 1e-9), ("p", 1e-12)):
         if abs(x) >= s:
             return f"{x / s:.3g} {p}{unit}"
     return f"{x:.3g} {unit}"
