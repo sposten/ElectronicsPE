@@ -76,9 +76,9 @@ for trim in (0, R_TRIM / 2, R_TRIM):
           f"OFF when it falls below {off/1e3:6.1f}k")
 
 section("4. PWM timer")
-period = 0.693 * (R1_555 + R_POT_555) * C_555
-print(f"period ~ 0.693*(R1 + Rpot)*C = {period*1e3:.3f} ms -> {1/period:.0f} Hz")
-d_min = R1_555 / (R1_555 + R_POT_555)
+period = 0.693 * (2 * R1_555 + R_POT_555) * C_555   # R1 (fed from OUT, pin 3) is in both paths
+print(f"period ~ 0.693*(2*R1 + Rpot)*C = {period*1e3:.3f} ms -> {1/period:.0f} Hz")
+d_min = R1_555 / (2 * R1_555 + R_POT_555)
 print(f"ideal duty range about {d_min*100:.0f}% to {100 - d_min*100:.0f}% (diode drops trim both ends)")
 
 section("5. Power budget at the 5 V rail")
@@ -86,16 +86,12 @@ i_ref = V_RAIL / (R_REF_TOP + R_REF_BOT)
 i_pull = V_RAIL / R_PULLUP           # when the comparator output is low (daytime)
 r_ldr_day, r_low_mid = 5e3, R_LOW_FIXED + R_TRIM / 2
 i_ldr_day = V_RAIL / (r_ldr_day + r_low_mid)
-# Per the TI TLC555 datasheet function table, RESET=LOW turns DISCH (pin 7) ON,
-# sinking V_RAIL / R1_555 continuously in daylight (and (1 - duty) of the time at night).
-i_r1_disch = V_RAIL / R1_555
-i_logic_day = I_555 + I_393 + i_ref + i_pull + i_ldr_day + i_r1_disch
+i_logic_day = I_555 + I_393 + i_ref + i_pull + i_ldr_day
 i_logic_night = I_555 + I_393 + i_ref + V_RAIL / (500e3 + r_low_mid)
 print(f"daytime standby: {i_logic_day*1e3:.2f} mA "
       f"(timer {I_555*1e3:.2f}, comparator {I_393*1e3:.2f}, ref {i_ref*1e3:.3f}, "
-      f"pull-up {i_pull*1e3:.3f}, LDR divider {i_ldr_day*1e3:.3f}, "
-      f"R1->DISCH {i_r1_disch*1e3:.2f})")
-print(f"night logic:     {i_logic_night*1e3:.2f} mA (+ (1 - duty) * {i_r1_disch*1e3:.2f} mA via R1->DISCH)")
+      f"pull-up {i_pull*1e3:.3f}, LDR divider {i_ldr_day*1e3:.3f})")
+print(f"night logic:     {i_logic_night*1e3:.2f} mA")
 
 
 def battery_ma(i_rail):
@@ -105,14 +101,14 @@ def battery_ma(i_rail):
 usable = CELL_MAH * USABLE
 section("6. Battery life")
 for duty in (1.0, 0.3):
-    i_rail = i_total * duty + i_logic_night + (1 - duty) * i_r1_disch
+    i_rail = i_total * duty + i_logic_night
     ib = battery_ma(i_rail)
     print(f"LEDs at {duty*100:.0f}% duty: rail {i_rail*1e3:.1f} mA -> battery {ib:.1f} mA "
           f"-> {usable/ib:.0f} h")
 ib_stby = battery_ma(i_logic_day)
 print(f"standby: battery {ib_stby:.2f} mA -> {usable/ib_stby:.0f} h "
-      f"= {usable/ib_stby/24:.1f} days (plus boost quiescent current: measure it)")
-ib_night = battery_ma(i_total * 0.3 + i_logic_night + 0.7 * i_r1_disch)
+      f"= {usable/ib_stby/24:.0f} days (plus boost quiescent current: measure it)")
+ib_night = battery_ma(i_total * 0.3 + i_logic_night)
 per_day = 8 * ib_night + 16 * ib_stby
 print(f"8 h at 30% + 16 h standby = {per_day:.0f} mAh/day -> {usable/per_day:.1f} days per charge")
 

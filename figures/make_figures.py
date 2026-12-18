@@ -403,16 +403,19 @@ def fig_bb_pwm():
     d.add(elm.Line().down(1.0).at(t.GND))
     gnd = d.add(elm.Dot())
     d.add(elm.Ground())
-    # pin 7 node and R1
-    d.add(elm.Line().left(1.0).at(t.DIS))
-    p7 = d.add(elm.Dot())
-    d.add(elm.Resistor().up().label(f"R1\n1 k{OHM}", loc="bottom"))
-    d.add(elm.Vdd().label("+5 V"))
-    # the pot: ends at y=5 (A) and y=2 (B), wiper toward pin 7
+    # pin 7 (DIS) stays unconnected; R1 feeds the pot wiper from OUT (pin 3)
+    d.add(elm.Label().at(t.DIS).label("NC", loc="left", fontsize=9))
+    x_w = t.DIS.x - 1.0
     pot = d.add(elm.Potentiometer().down().at((-4.0, 5.0))
                 .label(f"100 k{OHM}\nbrightness", loc="top"))
-    d.add(elm.Line().at(pot.tap).tox(p7.center))
-    d.add(elm.Line().toy(p7.center))
+    d.add(elm.Line().at(pot.tap).tox(x_w))
+    wip = d.add(elm.Dot())
+    y_top = t.Vcc.y + 2.6
+    d.add(elm.Resistor().up().at(wip.center).toy(y_top).label(f"R1\n1 k{OHM}", loc="bottom"))
+    d.add(elm.Line().right().tox(t.OUT.x + 0.6))
+    d.add(elm.Line().down().toy(t.OUT.y))
+    o = d.add(elm.Dot())
+    d.add(elm.Line().left().at(o.center).tox(t.OUT))
     # D1: pot end A -> timing node (charging path)
     d.add(elm.Line().left(3.0).at(pot.start))
     d.add(elm.Diode().down().label("D1", loc="top"))
@@ -438,7 +441,7 @@ def fig_bb_pwm():
     d.add(elm.Line().up(0.8).at(t.RST))
     d.add(elm.Dot(open=True).label("RESET from\ncomparator", loc="left"))
     # output to the MOSFET and LEDs
-    d.add(elm.Resistor().right().at(t.OUT).label(f"100 {OHM}"))
+    d.add(elm.Resistor().right().at(o.center).label(f"100 {OHM}"))
     g = d.add(elm.Dot())
     d.add(elm.Line().right(0.6))
     f = d.add(elm.NFet().theta(0).reverse().anchor("gate").label("2N7000", loc="right"))
