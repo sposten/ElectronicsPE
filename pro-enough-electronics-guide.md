@@ -1983,13 +1983,13 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 
 ### A
 
+- **Absolute maximum ratings:** the limits in a datasheet beyond which a part may be damaged; not operating conditions.
 - **AC (Alternating Current):** current or voltage that periodically reverses direction, like mains power or audio.
 - **AC coupling:** passing a signal through a series capacitor (or a scope setting) to remove its DC part.
 - **Ampere (A):** the unit of current; one coulomb per second.
 - **Anode:** the positive terminal of a diode or LED, where conventional current enters.
 - **Arduino:** a family of beginner-friendly microcontroller boards and their programming environment; see the Embedded guide.
 - **Astable:** a 555 mode that oscillates continuously.
-- **Absolute maximum ratings:** the limits in a datasheet beyond which a part may be damaged; not operating conditions.
 - **AWG (American Wire Gauge):** a wire-size standard; larger numbers are thinner wires.
 
 ### B
@@ -2009,7 +2009,6 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 
 ### C
 
-- **C-rate:** current expressed relative to battery capacity; 1C on a 2500 mAh cell is 2.5 A.
 - **Capacitance:** the ability to store charge per volt, measured in farads.
 - **Capacitor:** a component that stores charge on two plates separated by a dielectric.
 - **CAT rating (Measurement Category):** an IEC 61010 rating for how well a meter withstands voltage transients in different locations.
@@ -2027,6 +2026,7 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 - **Conventional current:** current imagined as flowing from + to −, the convention all schematics use.
 - **Coulomb (C):** the unit of charge, about $6.24 \times 10^{18}$ electrons.
 - **CPSC (Consumer Product Safety Commission):** the US agency that publishes product and battery safety guidance.
+- **C-rate:** current expressed relative to battery capacity; 1C on a 2500 mAh cell is 2.5 A.
 - **CTR (Current Transfer Ratio):** an optocoupler's output current divided by its LED current.
 - **Current:** the rate of flow of charge, measured in amperes.
 - **Current limit:** a bench-supply setting that caps output current.
@@ -2051,15 +2051,15 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 
 ### E
 
-- **E-series (E12, E24, E96):** standard sets of preferred resistor (and capacitor) values per decade, defined by IEC 60063.
 - **Efficiency (η):** output power divided by input power.
 - **Electrolytic capacitor:** a polarized capacitor with large capacitance, used for bulk storage.
 - **Emitter:** the BJT terminal through which current leaves (NPN).
 - **EPA (Environmental Protection Agency):** the US agency whose guidance covers battery recycling.
 - **EPR (Extended Power Range):** the USB PD 3.1 range adding 28, 36 and 48 V for up to 240 W.
 - **ERC (Electrical Rules Check):** KiCad's check of a schematic for wiring errors.
-- **ESR (Equivalent Series Resistance):** the small internal resistance of a capacitor.
+- **E-series (E12, E24, E96):** standard sets of preferred resistor (and capacitor) values per decade, defined by IEC 60063.
 - **ESP32:** a popular Wi-Fi and Bluetooth microcontroller family; see the Embedded guide.
+- **ESR (Equivalent Series Resistance):** the small internal resistance of a capacitor.
 
 ### F
 
@@ -2081,8 +2081,8 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 - **Gate:** the control terminal of a MOSFET.
 - **Gerber files:** the standard file format for PCB layers sent to a fab.
 - **GL5528:** a common photoresistor (LDR) model.
-- **GPL (GNU General Public License):** an open-source software license; CircuitJS uses it.
 - **GPIO (General-Purpose Input/Output):** a microcontroller pin; see the Embedded guide.
+- **GPL (GNU General Public License):** an open-source software license; CircuitJS uses it.
 - **Ground:** the reference node defined as 0 V.
 - **Ground clip:** an oscilloscope probe's ground lead, usually connected to earth through the scope.
 - **Ground fill (pour):** a copper area on a PCB connected to ground.
@@ -2098,14 +2098,14 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 
 ### I
 
+- **I²C and SPI:** common serial buses that connect chips and sensors to microcontrollers; see the Embedded guide.
 - **IC (Integrated Circuit):** many components fabricated on one piece of semiconductor.
 - **IEC (International Electrotechnical Commission):** the international standards body for electrical technology.
 - **Impedance:** the AC generalization of resistance, including capacitors and inductors.
-- **I²C and SPI:** common serial buses that connect chips and sensors to microcontrollers; see the Embedded guide.
 - **Inductor:** a coil that stores energy in a magnetic field and resists changes in current.
 - **Inrush current:** the brief surge when a circuit is first powered, mostly from charging capacitors.
-- **IRLZ44N:** a logic-level N-channel power MOSFET in a TO-220 package.
 - **IRFZ44N:** a standard (not logic-level) power MOSFET specified at 10 V gate drive.
+- **IRLZ44N:** a logic-level N-channel power MOSFET in a TO-220 package.
 
 ### K
 
@@ -2117,12 +2117,12 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 
 - **LDO (Low-Dropout regulator):** a linear regulator that works with little headroom.
 - **LDR (Light-Dependent Resistor):** a photoresistor whose resistance falls as light increases.
-- **Lead-free solder:** solder without lead, often SAC305, melting around 217–220 °C.
 - **Leaded solder:** tin-lead solder, commonly Sn63/Pb37, melting at 183 °C.
+- **Lead-free solder:** solder without lead, often SAC305, melting around 217–220 °C.
 - **LED (Light-Emitting Diode):** a diode that emits light when forward-biased.
 - **LiFePO4 (Lithium Iron Phosphate):** a safer, lower-voltage lithium chemistry.
-- **Linear regulator:** a regulator that drops excess voltage as heat.
 - **Li-ion (Lithium-Ion):** a high-energy rechargeable chemistry, 3.6–3.7 V nominal per cell.
+- **Linear regulator:** a regulator that drops excess voltage as heat.
 - **LiPo (Lithium Polymer):** lithium-ion cells in a soft pouch.
 - **LM317:** a classic adjustable linear regulator.
 - **LM393:** a dual comparator with open-collector outputs.
@@ -2190,14 +2190,14 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 - **Rail:** a power supply line, like the 5 V rail; also a breadboard's long power strips.
 - **Rail-to-rail:** an op-amp whose inputs or outputs reach its supply voltages.
 - **Raspberry Pi Pico:** a low-cost microcontroller board; see the Embedded guide.
+- **RC circuit:** a resistor and capacitor together, setting a time constant or filter cutoff.
+- **$R_{DS(on)}$:** a MOSFET's on-resistance at a stated gate voltage.
 - **Rectifier:** a diode or diode bridge that converts AC to DC.
 - **Reference designator:** a part's label on a schematic and PCB (R1, C3, U2).
 - **Relay:** an electrically operated mechanical switch.
 - **Resistance:** opposition to current, measured in ohms.
 - **Resistor:** a component with a chosen resistance.
 - **Reverse-polarity protection:** a circuit that prevents damage when a supply is connected backward.
-- **RC circuit:** a resistor and capacitor together, setting a time constant or filter cutoff.
-- **$R_{DS(on)}$:** a MOSFET's on-resistance at a stated gate voltage.
 - **RMS (Root Mean Square):** the DC-equivalent heating value of a varying voltage.
 - **RoHS (Restriction of Hazardous Substances):** an EU directive limiting lead, cadmium and other substances in electronics.
 
@@ -2222,10 +2222,10 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 ### T
 
 - **Tantalum capacitor:** a compact polarized capacitor.
+- **Test point:** a pad or pin on a board placed for easy probing.
 - **Thermal resistance ($\theta_{JA}$):** temperature rise per watt from junction to ambient air.
 - **Thermal runaway:** a self-accelerating overheating reaction, especially in lithium cells.
 - **Thevenin equivalent:** a single voltage source and series resistor that represent a network.
-- **Test point:** a pad or pin on a board placed for easy probing.
 - **Threshold voltage ($V_{GS(th)}$):** the gate voltage at which a MOSFET barely begins to conduct.
 - **Through-hole:** components with leads that pass through holes in the board.
 - **Time constant (τ):** $RC$; the time to reach 63% of a step.
@@ -2259,8 +2259,8 @@ The best teacher is a pile of small finished projects. Some ideas that use only 
 
 - **Watt (W):** the unit of power.
 - **Watt-hour (Wh):** a unit of energy; one watt for one hour.
-- **Wiper:** the moving contact of a potentiometer.
 - **Wine:** a compatibility layer that runs Windows programs, such as LTspice, on Linux.
+- **Wiper:** the moving contact of a potentiometer.
 
 ### Z
 
