@@ -45,6 +45,10 @@ def main():
     a = p.parse_args()
     if a.led:
         vs, vf, i = a.led
+        if vs <= vf:
+            p.error("supply voltage VS must be greater than LED forward voltage VF")
+        if i <= 0:
+            p.error("target LED current I must be positive")
         target = (vs - vf) / i
         print(f"Exact resistor: ({vs:g} - {vf:g}) / {i:g} = {target:.1f} ohm")
         _, up = neighbors(target, a.series)
@@ -54,6 +58,8 @@ def main():
         return
     if a.ohms is None:
         p.error("give a resistance or --led")
+    if a.ohms <= 0:
+        p.error("target resistance must be positive")
     lo, hi = neighbors(a.ohms, a.series)
     for v in (lo, hi):
         err = (v - a.ohms) / a.ohms * 100
