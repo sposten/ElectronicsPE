@@ -84,7 +84,7 @@ p("§33a lower", round(vlo470, 3)); p("§33a upper", round(vhi470, 3)); p("§33a
 p("§33b VA", round(5 * 29.7 / (10 + 29.7), 3))
 # §34
 c = 1 / (5e3 * 0.693 * 101e3)
-p("§34a C nF", round(c * 1e9, 2)); p("§34a f with 2.2nF", round(1 / (0.693 * 101e3 * 2.2e-9)))
+p("§34a C nF", round(c * 1e9, 2)); p("§34a f with 2.7nF", round(1 / (0.693 * 101e3 * 2.7e-9)))
 p("§34b extra mA", round(5 * (3e-3 - 0.18e-3) / (0.85 * 3.7) * 1e3, 2))
 # §35
 day = 8 * 20.1 + 16 * 1.9
