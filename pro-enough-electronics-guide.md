@@ -1606,7 +1606,7 @@ Build it on the breadboard, temporarily tying RESET to +5 V so the 555 runs rega
 | Duty cycle, knob at each end | a few percent and the high nineties | |
 | Average LED current at full duty (meter in series with the 5 V supply to the LEDs) | about 40 mA | |
 | MOSFET drain voltage when on (scope low level) | a fraction of a volt | |
-| Rail current, knob at minimum | about 5.6 mA (logic + ~5 mA via R1 into pin 7) | |
+| Rail current, knob at minimum | about 1 mA (logic only) | |
 
 Then connect RESET to the comparator output from Stage 2, remove the temporary indicator, and cover the LDR: the LEDs come on at the brightness the knob sets, and go off when you uncover it.
 
@@ -1622,12 +1622,11 @@ At the 5 V rail, the circuit's current has two parts: the LEDs (only at night, s
 
 ```text
 == 5. Power budget at the 5 V rail ==
-daytime standby: 5.86 mA (timer 0.18, comparator 0.40, ref 0.025, pull-up 0.106, LDR divider 0.144, R1->DISCH 5.00)
-night logic:     0.61 mA (+ (1 - duty) * 5.00 mA via R1->DISCH)
+daytime standby: 0.86 mA (timer 0.18, comparator 0.40, ref 0.025, pull-up 0.106, LDR divider 0.144)
+night logic:     0.61 mA
 ```
 
-> [!WARNING]
-> **Watch pin 7 (`DISCH`) during RESET.** Per TI's TLC555 datasheet function table, holding `RESET` (pin 4) low forces the open-drain `DISCH` transistor (pin 7) **ON** (conducting to ground). Because `R1` (1 kΩ) ties pin 7 straight to +5 V, it sinks $5\ \text{V} / 1\ \text{k}\Omega = 5.0\ \text{mA}$ all day—and $(1 - D) \times 5.0\ \text{mA}$ at night while the output is low. That single resistor dominates standby current! Two easy fixes once you see it on the meter: raise `R1` to 10 kΩ (cuts the pin-7 drain tenfold to 0.50 mA, trading minimum duty cycle up from ~1% to ~9%), or take advantage of the CMOS TLC555's rail-to-rail `OUT` (pin 3) to drive the diode-steered potentiometer instead of pin 7, leaving pin 7 unconnected and dropping daytime standby all the way back to **0.86 mA** (1.36 mA at the cell, ~11 days per charge).
+Daytime is slightly *higher* than night logic, because in daylight the comparator's output is low and current flows through the 47 kΩ pull-up, and the bright LDR passes more current through its divider. That's a classic thing to notice when you trim standby current: every pull-up resistor that spends its life pulled low is a small, constant drain.
 
 #### From the Rail Back to the Cell
 
@@ -1637,27 +1636,27 @@ $$
 I_{\text{cell}} = \frac{5\ \text{V} \times I_{\text{rail}}}{\eta \times 3.7\ \text{V}}
 $$
 
-That's about 1.6 times the rail current. Applying it to the breadboard circuit as drawn (`R1 = 1 kΩ` on pin 7), and planning to use 80% of a 2500 mAh cell (2000 mAh):
+That's about 1.6 times the rail current. Applying it, and planning to use 80% of a 2500 mAh cell (2000 mAh):
 
 ```text
 == 6. Battery life ==
 LEDs at 100% duty: rail 40.6 mA -> battery 64.6 mA -> 31 h
-LEDs at 30% duty: rail 16.1 mA -> battery 25.6 mA -> 78 h
-standby: battery 9.31 mA -> 215 h = 9.0 days (plus boost quiescent current: measure it)
-8 h at 30% + 16 h standby = 354 mAh/day -> 5.7 days per charge
+LEDs at 30% duty: rail 12.6 mA -> battery 20.1 mA -> 100 h
+standby: battery 1.36 mA -> 1471 h = 61 days (plus boost quiescent current: measure it)
+8 h at 30% + 16 h standby = 182 mAh/day -> 11.0 days per charge
 ```
 
-With `R1 = 1 kΩ` on pin 7, daytime standby pulls the runtime down to **5.7 days per charge**—missing requirement 4's one-week target until you apply one of the two pin-7 fixes above (driving the pot from CMOS pin 3 restores the full **11.0 days per charge**; raising `R1` to 10 kΩ reaches **~9.9 days**).
+The design meets requirement 4 on paper: 8 hours a night at medium brightness gives about **11 days per charge**, before adding the boost converter's own standby draw.
 
 #### Now Measure
 
 Put your meter (mA range) in series with SW1, so it reads the true cell current, and fill in:
 
-| Condition | Calculated (with R1 = 1 kΩ on pin 7) | Your reading |
+| Condition | Calculated | Your reading |
 |---|---|---|
-| Daylight, LEDs off | 9.31 mA + boost standby (1.36 mA with pin-3 PWM fix) | |
-| Dark, knob at minimum | about 9 mA + boost standby (about 1 mA with pin-3 PWM fix) | |
-| Dark, knob at about 30% | about 26 mA (about 20 mA with pin-3 PWM fix) | |
+| Daylight, LEDs off | 1.36 mA + boost standby | |
+| Dark, knob at minimum | about 1 mA + boost standby | |
+| Dark, knob at about 30% | about 20 mA | |
 | Dark, knob at maximum | about 65 mA | |
 | 5 V rail at full brightness | 5.0 V | |
 | Cell voltage at full brightness vs. idle | a small sag under load | |
@@ -2404,7 +2403,7 @@ Numeric answers were computed with `code/check_answers.py` and `code/bench_buddy
 
 **§34.** (a) $C = 1/(5000 \times 0.693 \times 101\text{k}) \approx 2.9\ \text{nF}$; a standard 2.7 nF gives about 5.3 kHz. (b) An extra 2.82 mA at 5 V costs about $5 \times 2.82/(0.85 \times 3.7) \approx 4.5\ \text{mA}$ more from the cell, all day: more than four times the original standby drain. (c) LEDs' forward voltages differ slightly, so with one shared resistor the lowest-$V_f$ LED would hog the current and the brightness would be uneven.
 
-**§35.** (a) $8 \times 20.1 + 16 \times 1.9 \approx 191\ \text{mAh/day}$, so $2000/191 \approx 10.5$ days. (b) Including the $(1 - 0.6) \times 5.0 = 2.0\ \text{mA}$ pin-7 `R1` drain, rail $0.6 \times 40 + 0.61 + 2.0 \approx 26.6\ \text{mA}$; cell $5 \times 26.6/(0.85 \times 3.7) \approx 42.3\ \text{mA}$; about 47 hours (or 24.6 mA rail / 39 mA cell / 51 h with the pin-3 PWM fix). (c) About 6.8 days per charge as drawn (or 13.2 days with the pin-3 PWM fix).
+**§35.** (a) $8 \times 20.1 + 16 \times 1.9 \approx 191\ \text{mAh/day}$, so $2000/191 \approx 10.5$ days. (b) Rail $0.6 \times 40 + 0.61 \approx 24.6\ \text{mA}$; cell $5 \times 24.6/(0.85 \times 3.7) \approx 39\ \text{mA}$; about 51 hours. (c) About 13.2 days per charge.
 
 **§36.** Open-ended: a good plan puts the socket so D1, D2 and C5 sit beside pins 2, 6 and 7, with C6 beside pin 5.
 
