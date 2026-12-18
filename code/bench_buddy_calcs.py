@@ -76,9 +76,9 @@ for trim in (0, R_TRIM / 2, R_TRIM):
           f"OFF when it falls below {off/1e3:6.1f}k")
 
 section("4. PWM timer")
-period = 0.693 * (R1_555 + R_POT_555) * C_555
-print(f"period ~ 0.693*(R1 + Rpot)*C = {period*1e3:.3f} ms -> {1/period:.0f} Hz")
-d_min = R1_555 / (R1_555 + R_POT_555)
+period = 0.693 * (2 * R1_555 + R_POT_555) * C_555   # R1 (fed from OUT, pin 3) is in both paths
+print(f"period ~ 0.693*(2*R1 + Rpot)*C = {period*1e3:.3f} ms -> {1/period:.0f} Hz")
+d_min = R1_555 / (2 * R1_555 + R_POT_555)
 print(f"ideal duty range about {d_min*100:.0f}% to {100 - d_min*100:.0f}% (diode drops trim both ends)")
 
 section("5. Power budget at the 5 V rail")

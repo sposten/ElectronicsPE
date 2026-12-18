@@ -478,7 +478,7 @@ Figures in this guide use the US-style zigzag resistor. European and IEC drawing
 
 Signals usually flow left to right and power top to bottom, though not every drawing follows the convention.
 
-> **Try It Yourself (5 mins):** Look ahead at Figure 14 (the Bench Buddy timer and driver). Without reading Part 5: (a) Which parts connect to pin 7 of the 555? (b) What does the 2N7000's drain connect to? (c) Find the part that keeps the MOSFET off if the 555's output is disconnected.
+> **Try It Yourself (5 mins):** Look ahead at Figure 14 (the Bench Buddy timer and driver). Without reading Part 5: (a) Which parts connect to pin 3 (OUT) of the 555? (b) What does the 2N7000's drain connect to? (c) Find the part that keeps the MOSFET off if the 555's output is disconnected.
 
 ### 11. Resistors: Color Codes, Tolerance and Power Ratings
 
@@ -1403,7 +1403,7 @@ Read it as four stages, which are also the order you'll build and test them in:
 | D1, D2 | 1N4148 small-signal diodes | Steer the 555's charge and discharge paths |
 | LED1–3 | 5 mm white LEDs | About 3.0 V at 15 mA (check yours) |
 | LDR1 | GL5528-class CdS photoresistor | Or a phototransistor (see above) |
-| R1 | 1 kΩ | 555 charge resistor |
+| R1 | 1 kΩ | 555 timing resistor (pin 3 to the pot's wiper) |
 | R2–R4 | 150 Ω | One per LED |
 | R5, R6 | 100 kΩ | Comparator reference divider |
 | R7 | 1 MΩ | Hysteresis |
@@ -1549,26 +1549,29 @@ The third stage makes light. A CMOS 555 generates a fast on-off signal whose dut
 
 ![Bench Buddy timer and driver: TLC555 with diode-steered potentiometer for variable duty, driving a 2N7000 that switches three LED branches](figures/fig14_bb_pwm_driver.svg)
 
-*Figure 14. The PWM timer and LED driver. D1 and D2 split the potentiometer into separate charge and discharge paths, so turning the knob changes the duty cycle while the frequency stays nearly constant. RESET comes from the comparator.*
+*Figure 14. The PWM timer and LED driver. D1 and D2 split the potentiometer into separate charge and discharge paths, so turning the knob changes the duty cycle while the frequency stays nearly constant. RESET comes from the comparator. R1 feeds the wiper from the 555's output (pin 3); the discharge pin (pin 7) is left unconnected.*
 
 #### How the Variable-Duty 555 Works
 
 Compare Figure 14 with the classic astable in Figure 11. Here the timing capacitor (10 nF) charges along one path and discharges along another:
 
-- **Charging (output high):** from +5 V through R1 (1 kΩ), into the potentiometer's wiper, through the upper part of the track, and through D1 into the capacitor.
-- **Discharging (output low):** from the capacitor through D2, through the lower part of the track, back to the wiper and into pin 7, which the 555 pulls to ground.
+- **Charging (output high):** from the 555's output (pin 3, now at +5 V) through R1 (1 kΩ), into the potentiometer's wiper, through the upper part of the track, and through D1 into the capacitor.
+- **Discharging (output low):** from the capacitor through D2, through the lower part of the track, back to the wiper, and through R1 into pin 3, which is now at ground.
 
-Moving the wiper shifts resistance from one path to the other, but the total stays at about $R_1 + R_{\text{pot}}$, so:
+R1 sits in both paths, and moving the wiper only shifts the pot's resistance from one path to the other, so the total stays at about $2R_1 + R_{\text{pot}}$:
 
 $$
-T \approx 0.693\,(R_1 + R_{\text{pot}})\,C = 0.693 \times 101\ \text{k}\Omega \times 10\ \text{nF} \approx 0.70\ \text{ms}
+T \approx 0.693\,(2R_1 + R_{\text{pot}})\,C = 0.693 \times 102\ \text{k}\Omega \times 10\ \text{nF} \approx 0.71\ \text{ms}
 $$
+
+> [!NOTE]
+> **Why pin 3 and not pin 7?** Many diode-steered 555 circuits tie R1 to +5 V and discharge through pin 7 instead. Look at what that does in daylight: holding RESET low turns the discharge transistor on, so R1 conducts $5\ \text{V}/1\ \text{k}\Omega = 5\ \text{mA}$ to ground all day, about six times the rest of the standby current, and the battery life drops from 11 days to under 6. Feeding the network from OUT avoids it: in reset, OUT sits low and nothing drives current through R1. This needs a CMOS 555 like the TLC555, whose output swings all the way to both rails. An NE555's output stops well short of +5 V, which would upset the timing.
 
 That's about **1.4 kHz**, far above the rate your eye can see, and high enough to avoid visible flicker even when you move your eyes quickly. The duty cycle runs from about 1% (wiper at the D1 end) to nearly 100% in principle; the diodes' forward drop trims both ends a little, which you'll see on the scope. The script prints the same numbers:
 
 ```text
 == 4. PWM timer ==
-period ~ 0.693*(R1 + Rpot)*C = 0.700 ms -> 1429 Hz
+period ~ 0.693*(2*R1 + Rpot)*C = 0.707 ms -> 1415 Hz
 ideal duty range about 1% to 99% (diode drops trim both ends)
 ```
 
@@ -2353,7 +2356,7 @@ Numeric answers were computed with `code/check_answers.py` and `code/bench_buddy
 
 **§9.** (a) $V_{th} \approx 2.98\ \text{V}$, $R_{th} = 10\text{k}\parallel3.3\text{k} \approx 2.48\ \text{k}\Omega$. (b) $2.98 \times 10/(2.48 + 10) \approx 2.39\ \text{V}$: the same. (c) $9 - V_X = V_X/2 + V_X/3$, so $V_X = 9/(1 + \tfrac12 + \tfrac13) \approx 4.91\ \text{V}$.
 
-**§10.** (a) R1 (to +5 V) and the potentiometer's wiper. (b) The cathodes of the three LEDs (each through the LED to its 150 Ω resistor and +5 V). (c) The 100 kΩ gate pull-down resistor.
+**§10.** (a) R1 (on to the potentiometer's wiper) and the 100 Ω gate resistor (on to the 2N7000's gate). (b) The cathodes of the three LEDs (each through the LED to its 150 Ω resistor and +5 V). (c) The 100 kΩ gate pull-down resistor.
 
 **§11.** (a) 330 Ω ±5%; 22 kΩ ±5%; 100 kΩ ±5%. (b) 560 Ω ±1%. (c) 222 = 2.2 kΩ; 1R0 = 1.0 Ω. (d) $5^2/100 = 0.25\ \text{W}$: exactly the rating, so too hot; use a ½ W or 1 W part.
 
@@ -2401,7 +2404,7 @@ Numeric answers were computed with `code/check_answers.py` and `code/bench_buddy
 
 **§33.** (a) Lower threshold: $100\text{k}\parallel470\text{k} \approx 82.5\ \text{k}\Omega$, giving about 2.26 V; the upper threshold rises to about 2.72 V, so the window widens to about 460 mV (more hysteresis). (b) $5 \times 29.7/(10 + 29.7) \approx 3.74\ \text{V}$, above both thresholds: daylight, LEDs off. (c) The output would then go high in light, so the LEDs would run in daylight and stay off in the dark.
 
-**§34.** (a) $C = 1/(5000 \times 0.693 \times 101\text{k}) \approx 2.9\ \text{nF}$; a standard 2.7 nF gives about 5.3 kHz. (b) An extra 2.82 mA at 5 V costs about $5 \times 2.82/(0.85 \times 3.7) \approx 4.5\ \text{mA}$ more from the cell, all day: more than four times the original standby drain. (c) LEDs' forward voltages differ slightly, so with one shared resistor the lowest-$V_f$ LED would hog the current and the brightness would be uneven.
+**§34.** (a) $C = 1/(5000 \times 0.693 \times 102\text{k}) \approx 2.8\ \text{nF}$; a standard 2.7 nF gives about 5.2 kHz. (b) An extra 2.82 mA at 5 V costs about $5 \times 2.82/(0.85 \times 3.7) \approx 4.5\ \text{mA}$ more from the cell, all day: more than four times the original standby drain. (c) LEDs' forward voltages differ slightly, so with one shared resistor the lowest-$V_f$ LED would hog the current and the brightness would be uneven.
 
 **§35.** (a) $8 \times 20.1 + 16 \times 1.9 \approx 191\ \text{mAh/day}$, so $2000/191 \approx 10.5$ days. (b) Rail $0.6 \times 40 + 0.61 \approx 24.6\ \text{mA}$; cell $5 \times 24.6/(0.85 \times 3.7) \approx 39\ \text{mA}$; about 51 hours. (c) About 13.2 days per charge.
 
